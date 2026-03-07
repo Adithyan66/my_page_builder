@@ -1,11 +1,13 @@
 import { DndContext, KeyboardSensor, PointerSensor, closestCenter, useSensor, useSensors } from '@dnd-kit/core'
 import { SortableContext, sortableKeyboardCoordinates, verticalListSortingStrategy } from '@dnd-kit/sortable'
-import { useCallback, useMemo } from 'react'
+import { useCallback, useEffect, useMemo, useRef } from 'react'
 import { useBlocks } from '../../context/useBlocks'
 import { BlockWrapper } from '../block/BlockWrapper'
 
 export function Canvas() {
   const { blocks, moveBlock, deleteBlock, updateBlock } = useBlocks()
+  const lastBlockRef = useRef<HTMLDivElement | null>(null)
+  const previousCountRef = useRef(blocks.length)
 
   const sensors = useSensors(
     useSensor(PointerSensor, { activationConstraint: { distance: 6 } }),
@@ -14,6 +16,13 @@ export function Canvas() {
 
   const ids = useMemo(() => blocks.map((b) => b.id), [blocks])
   const updateBlockById = useCallback((id: string, patch: Record<string, unknown>) => updateBlock(id, patch), [updateBlock])
+
+  useEffect(() => {
+    if (blocks.length > previousCountRef.current && blocks.length > 0) {
+      lastBlockRef.current?.scrollIntoView({ behavior: 'smooth', block: 'end' })
+    }
+    previousCountRef.current = blocks.length
+  }, [blocks.length, blocks])
 
   return (
     <div className="space-y-4">
@@ -39,13 +48,17 @@ export function Canvas() {
                 Add a block from the sidebar to get started.
               </div>
             ) : (
-              blocks.map((block) => (
-                <BlockWrapper
+              blocks.map((block, index) => (
+                <div
                   key={block.id}
-                  block={block}
-                  onDelete={deleteBlock}
-                  updateBlock={updateBlockById}
-                />
+                  ref={index === blocks.length - 1 ? lastBlockRef : null}
+                >
+                  <BlockWrapper
+                    block={block}
+                    onDelete={deleteBlock}
+                    updateBlock={updateBlockById}
+                  />
+                </div>
               ))
             )}
           </div>
