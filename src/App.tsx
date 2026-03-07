@@ -1,3 +1,4 @@
+import { Canvas } from "./components/canvas/Canvas"
 import { Sidebar } from "./components/sidebar/Sidebar"
 import { BlocksProvider } from "./context/BlocksProvider"
 
@@ -12,7 +13,7 @@ function App() {
             <Sidebar />
           </aside>
           <main className="min-w-0 flex-1">
-            {/* <Canvas /> */}
+            <Canvas />
           </main>
         </div>
       </div>
